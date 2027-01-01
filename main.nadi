@@ -1,0 +1,50 @@
+// muse-skill-nadi-agent-scorecard — written in Nadi Gen 2 (0.2.0), Al's pulse language.
+// Typed effects, contracts, closures, pipes and exhaustive match in one file.
+
+type Grade = Excellent | Strong | Growing
+
+fn total(scores: List[Int]) -> Int
+    ensures result >= 0
+{
+    fold(scores, 0, fn(acc: Int, s: Int) -> Int { acc + s })
+}
+
+fn grade_of(average: NonNegative) -> Grade {
+    match average {
+        a if a >= 85 => Excellent,
+        a if a >= 70 => Strong,
+        _ => Growing,
+    }
+}
+
+fn label(g: Grade) -> Text {
+    match g {
+        Excellent => "excellent",
+        Strong => "strong",
+        Growing => "growing",
+    }
+}
+
+fn main() needs { io } {
+    let scores = [88, 74, 96, 81]
+    print("accuracy=88")
+    print("speed=74")
+    print("safety=96")
+    print("cost=81")
+    let sum = scores |> fold(0, fn(acc: Int, s: Int) -> Int { acc + s })
+    let average = sum / 4
+    let best = scores |> filter(fn(s: Int) -> Bool { s >= 85 })
+    print("total=${sum} average=${average} grade=${label(grade_of(average))}")
+    print("strong metrics=${best}")
+    for s in scores {
+        if s < 50 { print("watch: ${s}") }
+    }
+}
+
+test "total is exact" {
+    assert(total([88, 74, 96, 81]) == 339)
+}
+
+test "grade matches average" {
+    assert(label(grade_of(84)) == "strong")
+}
